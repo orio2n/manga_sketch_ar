@@ -7,23 +7,24 @@ on:
   deployment_status:
   workflow_dispatch:
 
-concurrency: seo-submit
-
 jobs:
   submit:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    # Job-level, so the runs for other deploys (GitHub Pages, previews, in-progress statuses) are skipped by the `if`
+    # above instead of being cancelled while they wait for this group.
+    concurrency: seo-submit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       # What was already submitted, kept between runs (a cache unused for 7 days expires: everything is then resubmitted once).
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: seo/data/submitted.json
           key: seo-submit-${{ github.run_id }}
@@ -40,7 +41,7 @@ jobs:
 
       - run: node seo/submit.mjs
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: seo/data/submitted.json
