@@ -27,6 +27,7 @@ No dependency to install: the scripts only need Node 20 or newer.
 | `npm run seo:brief -- --limit 5` | Prints the next briefs (keyword, searches to cover, illustrations, program week, pages to link). `--type tutorial`, `--action improve` or `--id <brief id>` to pick; `--images` lists every illustration, `--program` the app's program. |
 | `npm run seo:brief -- --done <id>` | Marks briefs as written (`--skip <id>` to drop one). |
 | `npm run seo:build` | Renders `content/` into `tutorials/` and `guides/` (one `index.html` per page), the two hubs, `sitemap.xml` and `robots.txt`, and reports content errors. |
+| `npm run seo:submit` | Tells search engines about the new and changed pages of the **live** site (see *Indexing*). Runs by itself after each production deploy; `--dry-run` lists what it would submit, `--all` resubmits every URL. |
 
 ## Setup
 
@@ -38,7 +39,8 @@ No dependency to install: the scripts only need Node 20 or newer.
      key to `seo/.secrets/gsc-service-account.json` (git-ignored). The service account of the CosplayAI
      pipeline can be reused: copy its key there.
    - In Search Console > Settings > Users and permissions, add the service account's email as a
-     *Restricted* user of the sketchai.space property.
+     *Full* user of the sketchai.space property (*Restricted* is enough to read data, not to submit the
+     sitemap).
    - A Domain property is assumed (`sc-domain:sketchai.space`). For a URL-prefix property, set
      `GSC_SITE_URL=https://sketchai.space/`.
 
@@ -47,7 +49,29 @@ No dependency to install: the scripts only need Node 20 or newer.
 1. `npm run seo:refresh`.
 2. In Claude Code: "write the next 5 SEO pages" (or `/seo-content`).
 3. Preview the pages (`python -m http.server 8417`, then http://localhost:8417/tutorials/), read the new
-   and changed files in `content/` (`git diff content/`), then commit and push: Vercel deploys the site.
+   and changed files in `content/` (`git diff content/`), then commit and push: Vercel deploys the site,
+   then the `seo-submit` GitHub Action submits the new pages (see *Indexing*).
+
+## Indexing
+
+Google offers no API to index an ordinary page: its Indexing API is only for job postings and livestreams,
+and the sitemap "ping" was removed in 2023. So `seo/submit.mjs`, run by `.github/workflows/seo-submit.yml`
+after each successful Vercel production deploy, does what speeds up discovery:
+
+1. Reads the live `sitemap.xml` and keeps the URLs whose `lastmod` changed since the last run
+   (`seo/data/submitted.json`, git-ignored, kept in the Actions cache).
+2. **IndexNow** (Bing, Yandex, Seznam, Naver; Bing also feeds DuckDuckGo and ChatGPT search): submits those
+   URLs. The key is `INDEXNOW_KEY` in `seo/config.mjs`, served as `/<key>.txt` at the root: keep that file.
+3. **Google**: resubmits the sitemap through the Search Console API, so Google re-reads it and finds the new
+   `lastmod`s.
+4. **Google**: inspects the pages not yet known as indexed (URL Inspection API, 100 per run) and lists those
+   still out of the index in the job log. If one stays out for weeks, open it in Search Console > URL
+   inspection > *Request indexing* (the API cannot do that), and check that the hubs link to it.
+
+Setup of the Action: add the service account key as the repository secret `GSC_KEY_JSON` (GitHub >
+Settings > Secrets and variables > Actions, paste the whole JSON). Without it, only IndexNow runs. The
+Action can also be started by hand from the Actions tab (*Submit pages to search engines*), and
+`npm run seo:submit` does the same locally.
 
 ## Notes
 

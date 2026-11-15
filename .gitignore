@@ -5,3 +5,4 @@ node_modules
 seo/.secrets
 seo/data/autocomplete-cache.json
 seo/.cache
+seo/data/submitted.json

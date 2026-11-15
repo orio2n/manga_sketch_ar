@@ -75,9 +75,12 @@ export const SCREENS = {
     daily: 'Your gallery, stats, streak and the daily leaderboard in SketchAI.',
 };
 
-// Search Console: a service account key with read access to the property (see seo/README.md).
+// Search Console: a service account key, a Full user of the property (see seo/README.md).
 export const GSC_SITE_URL = process.env.GSC_SITE_URL || 'sc-domain:sketchai.space';
 export const GSC_KEY_FILE = process.env.GSC_KEY_FILE || path.join(SEO_DIR, '.secrets', 'gsc-service-account.json');
+
+// IndexNow (Bing, Yandex...): a public key, served as /<key>.txt at the root of the site (seo/submit.mjs).
+export const INDEXNOW_KEY = '3f4da5e3647f767b3c1cea16d81199e5';
 
 /**
  * Google Play link that carries an install referrer, so Play Console's acquisition reports

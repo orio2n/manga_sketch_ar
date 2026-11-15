@@ -1,11 +1,10 @@
 // Pulls Search Console performance (query x page) for the last 90 days into seo/data/gsc.json.
 // Needs a Google Cloud service account added as a user of the Search Console property (see seo/README.md).
-// No dependency: the service account signs its own token request (OAuth 2.0 JWT bearer flow).
 // Usage: npm run seo:gsc [-- --days 90]   Env: GSC_KEY_FILE, GSC_SITE_URL
-import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { DATA_DIR, GSC_KEY_FILE, GSC_SITE_URL } from './config.mjs';
+import { googleToken, SCOPE_READONLY } from './lib/google.mjs';
 
 const daysArg = process.argv.indexOf('--days');
 const DAYS = daysArg > -1 ? Number(process.argv[daysArg + 1]) : 90;
@@ -16,34 +15,12 @@ if (!fs.existsSync(GSC_KEY_FILE)) {
     process.exit(0);
 }
 
-async function accessToken() {
-    const key = JSON.parse(fs.readFileSync(GSC_KEY_FILE, 'utf8'));
-    const now = Math.floor(Date.now() / 1000);
-    const encode = (json) => Buffer.from(JSON.stringify(json)).toString('base64url');
-    const unsigned = `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode({
-        iss: key.client_email,
-        scope: 'https://www.googleapis.com/auth/webmasters.readonly',
-        aud: 'https://oauth2.googleapis.com/token',
-        iat: now,
-        exp: now + 3600,
-    })}`;
-    const signature = crypto.sign('RSA-SHA256', Buffer.from(unsigned), key.private_key).toString('base64url');
-    const res = await fetch('https://oauth2.googleapis.com/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${signature}` }),
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(`token request failed (${res.status}): ${json.error_description || json.error}`);
-    return json.access_token;
-}
-
 // Search Console data lags ~3 days.
 const end = new Date(Date.now() - 3 * 864e5);
 const start = new Date(end.getTime() - DAYS * 864e5);
 const iso = (d) => d.toISOString().slice(0, 10);
 
-const token = await accessToken();
+const token = await googleToken(GSC_KEY_FILE, SCOPE_READONLY);
 const endpoint = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE_URL)}/searchAnalytics/query`;
 const rows = [];
 for (let startRow = 0; ; startRow += 25000) {

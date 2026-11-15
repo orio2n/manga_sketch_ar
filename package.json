@@ -12,6 +12,7 @@
     "seo:plan": "node seo/plan.mjs",
     "seo:brief": "node seo/brief.mjs",
     "seo:build": "node seo/build.mjs",
-    "seo:refresh": "node seo/gsc-pull.mjs && node seo/discover.mjs && node seo/plan.mjs"
+    "seo:refresh": "node seo/gsc-pull.mjs && node seo/discover.mjs && node seo/plan.mjs",
+    "seo:submit": "node seo/submit.mjs"
   }
 }

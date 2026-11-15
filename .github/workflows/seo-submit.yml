@@ -1,0 +1,47 @@
+# After each successful Vercel production deploy, tells search engines about the new and changed pages
+# (seo/submit.mjs: IndexNow, Search Console sitemap, index check). Can also be run by hand from the Actions tab.
+# Needs the repository secret GSC_KEY_JSON (the service account key, see seo/README.md) for the Google steps.
+name: Submit pages to search engines
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+concurrency: seo-submit
+
+jobs:
+  submit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # What was already submitted, kept between runs (a cache unused for 7 days expires: everything is then resubmitted once).
+      - uses: actions/cache/restore@v4
+        with:
+          path: seo/data/submitted.json
+          key: seo-submit-${{ github.run_id }}
+          restore-keys: seo-submit-
+
+      - name: Write the Search Console key
+        env:
+          GSC_KEY_JSON: ${{ secrets.GSC_KEY_JSON }}
+        run: |
+          if [ -n "$GSC_KEY_JSON" ]; then
+            mkdir -p seo/.secrets
+            printf '%s' "$GSC_KEY_JSON" > seo/.secrets/gsc-service-account.json
+          fi
+
+      - run: node seo/submit.mjs
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: seo/data/submitted.json
+          key: seo-submit-${{ github.run_id }}
