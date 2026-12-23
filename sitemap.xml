@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sketchai.space/</loc><lastmod>2026-11-11</lastmod><priority>1.0</priority></url>
+  <url><loc>https://sketchai.space/</loc><lastmod>2026-12-23</lastmod><priority>1.0</priority></url>
   <url><loc>https://sketchai.space/tutorials/</loc><lastmod>2026-11-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://sketchai.space/guides/</loc><lastmod>2026-11-11</lastmod><priority>0.8</priority></url>
   <url><loc>https://sketchai.space/lessons/</loc><lastmod>2026-11-11</lastmod><priority>0.8</priority></url>
@@ -33,6 +33,6 @@
   <url><loc>https://sketchai.space/lessons/black-white-and-screentones/</loc><lastmod>2026-11-11</lastmod><priority>0.7</priority></url>
   <url><loc>https://sketchai.space/lessons/character-design/</loc><lastmod>2026-11-11</lastmod><priority>0.7</priority></url>
   <url><loc>https://sketchai.space/lessons/action-effects/</loc><lastmod>2026-11-11</lastmod><priority>0.7</priority></url>
-  <url><loc>https://sketchai.space/privacy.html</loc><lastmod>2026-11-09</lastmod><priority>0.2</priority></url>
-  <url><loc>https://sketchai.space/tos.html</loc><lastmod>2026-11-09</lastmod><priority>0.2</priority></url>
+  <url><loc>https://sketchai.space/privacy.html</loc><lastmod>2026-12-23</lastmod><priority>0.2</priority></url>
+  <url><loc>https://sketchai.space/tos.html</loc><lastmod>2026-12-23</lastmod><priority>0.2</priority></url>
 </urlset>

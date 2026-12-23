@@ -26,6 +26,12 @@ Des pages de cours (« how to draw anime eyes », « how to learn to draw anime 
 Écrire de nouvelles pages : dans Claude Code, « écris les 5 prochaines pages SEO » ou `/seo-content`, puis relire `git diff content/`, et commit + push pour déployer. `npm run seo:build` régénère les pages après une modification d'un fichier de `content/`.
 
 
+## Compteur de clics vers Google Play
+
+Chaque clic sur un lien vers Google Play, sur toutes les pages, ajoute 1 à un total affiché sur `https://sketchai.space/c/` (page non référencée : `noindex`, absente du sitemap et sans lien vers elle). `assets/js/play-clicks.js` envoie le clic à la fonction Vercel `api/clicks.mjs`, qui garde le total dans une base Upstash Redis (clé `play-clicks`).
+
+La base se connecte une seule fois : projet Vercel > Storage > Create Database > Upstash for Redis, puis redéployer. Sans elle, `/c/` affiche « ? » et les liens marchent normalement. En local (`python -m http.server`), la fonction n'existe pas : `/c/` affiche aussi « ? ».
+
 ## Lancer en local
 
 ```bash
@@ -41,6 +47,7 @@ puis ouvrir http://localhost:8417.
 - `assets/js/lang.js` : choisit la langue avant l'affichage
 - `assets/js/i18n.js` : les textes anglais (les textes français sont ceux des pages)
 - `assets/js/main.js` : changement de langue, démo de l'onboarding, galerie, animations
+- `assets/js/play-clicks.js` : compte les clics vers Google Play
 - `tools/build_assets.py` : regénère `assets/img` et `assets/fonts` depuis le projet Android et les visuels Google Play (`SCRIPTS/sketchai/generate_playstore`) ; les captures du programme viennent de `output_coach` (visuels du programme de 5 semaines)
 
 Pour ajouter un texte traduit : ajouter `data-i18n="cle"` sur l'élément (texte français dans la page) et la traduction anglaise sous `"cle"` dans `assets/js/i18n.js`.
