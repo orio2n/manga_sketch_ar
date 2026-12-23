@@ -120,7 +120,6 @@ ${header(id, current)}
 ${body}
 </main>
 ${footer(id, ctx)}
-<script src="/assets/js/play-clicks.js" defer></script>
 </body>
 </html>
 `;
